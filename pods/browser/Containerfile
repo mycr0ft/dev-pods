@@ -16,7 +16,7 @@ RUN set -eux; \
     curl --fail --location --silent --show-error "$base/$asset" --output "/tmp/$asset"; \
     curl --fail --location --silent --show-error "$base/SHA256SUMS" --output /tmp/SHA256SUMS; \
     cd /tmp; \
-    grep "  $asset$" SHA256SUMS | sha256sum --check --strict; \
+    grep "  $asset$" SHA256SUMS | sha256sum -c -; \
     install -m 0755 "/tmp/$asset" /usr/local/bin/ttyd; \
     rm -f "/tmp/$asset" /tmp/SHA256SUMS; \
     ttyd --version

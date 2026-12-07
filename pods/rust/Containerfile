@@ -4,7 +4,12 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends ca-certificates curl git openssh-client file \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 dev \
-    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash dev
+    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash dev \
+# rust:slim keeps the toolchain in /usr/local/cargo/bin, declared only via ENV
+# PATH; a login shell (bash -l) resets PATH from /etc/profile, so pin the
+# toolchain onto the standard path.
+    && ln -s /usr/local/cargo/bin/rustc /usr/local/bin/rustc \
+    && ln -s /usr/local/cargo/bin/cargo /usr/local/bin/cargo
 
 ENV TERM=xterm-256color \
     COLORTERM=truecolor

@@ -3,7 +3,7 @@
   "dockerComposeFile": "compose.yaml",
   "service": "dev",
   "workspaceFolder": "/workspaces/node",
-  "remoteUser": "dev",
+  "remoteUser": "node",
   "overrideCommand": false,
   "forwardPorts": [3000],
   "portsAttributes": {
