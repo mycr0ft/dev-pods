@@ -1,0 +1,45 @@
+name: publish
+
+# Build every pod image and push it to ghcr.io, tagged latest + commit sha,
+# then verify each push is inspectable via skopeo.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pod: [browser, node, python-uv, rust]
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/dev-pods-${{ matrix.pod }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          podman build \
+            --tag "${IMAGE}:latest" \
+            --tag "${IMAGE}:${GITHUB_SHA::12}" \
+            pods/${{ matrix.pod }}
+
+      - name: Log in to ghcr.io
+        run: |
+          printf '%s\n' "${{ github.token }}" \
+            | podman login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+
+      - name: Push
+        run: |
+          podman push "${IMAGE}:latest"
+          podman push "${IMAGE}:${GITHUB_SHA::12}"
+
+      - name: Verify pushed image is inspectable
+        run: |
+          skopeo inspect --format 'digest {{.Digest}}' "docker://${IMAGE}:latest"

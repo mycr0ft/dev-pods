@@ -46,6 +46,28 @@ podman-compose -f compose.yaml exec dev bash
 podman-compose -f compose.yaml down
 ```
 
+## Images
+
+On every push to `main` the `.github/workflows/publish.yml` workflow builds
+all pods and publishes them to ghcr.io as:
+
+```
+ghcr.io/mycr0ft/dev-pods-python-uv
+ghcr.io/mycr0ft/dev-pods-node
+ghcr.io/mycr0ft/dev-pods-rust
+ghcr.io/mycr0ft/dev-pods-browser
+```
+
+each tagged `latest` plus the 12-char commit sha. To pull one, e.g.:
+
+```sh
+podman pull ghcr.io/mycr0ft/dev-pods-browser:latest
+```
+
+For local pushes, `scripts/publish.sh` uses `gh auth token`, which GitHub
+OAuth-scopes without `write:packages` (blobs upload is denied). Local pushes
+need a PAT with `write:packages` passed as `GITHUB_TOKEN`.
+
 ## License
 
 MPL-2.0.
