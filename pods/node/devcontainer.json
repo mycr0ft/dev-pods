@@ -1,0 +1,16 @@
+{
+  "name": "Dev pods: node",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/node",
+  "remoteUser": "dev",
+  "overrideCommand": false,
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "App port",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "shutdownAction": "stopCompose"
+}

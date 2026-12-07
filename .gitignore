@@ -1,0 +1,6 @@
+# local build/test artifacts
+tags-*.txt
+*.tar
+
+# editor
+*.swp

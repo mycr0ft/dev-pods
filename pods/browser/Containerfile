@@ -1,0 +1,31 @@
+FROM docker.io/library/alpine:3.22
+
+ARG TTYD_VERSION=1.7.7
+
+RUN apk add --no-cache ca-certificates curl git bash openssh-client ripgrep shadow \
+    && groupadd --gid 1000 dev \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash dev
+
+RUN set -eux; \
+    case "$(uname -m)" in \
+        x86_64) asset=ttyd.x86_64 ;; \
+        aarch64) asset=ttyd.aarch64 ;; \
+        *) echo "Unsupported ttyd architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    base="https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}"; \
+    curl --fail --location --silent --show-error "$base/$asset" --output "/tmp/$asset"; \
+    curl --fail --location --silent --show-error "$base/SHA256SUMS" --output /tmp/SHA256SUMS; \
+    cd /tmp; \
+    grep "  $asset$" SHA256SUMS | sha256sum --check --strict; \
+    install -m 0755 "/tmp/$asset" /usr/local/bin/ttyd; \
+    rm -f "/tmp/$asset" /tmp/SHA256SUMS; \
+    ttyd --version
+
+ENV TERM=xterm-256color \
+    COLORTERM=truecolor
+
+WORKDIR /workspaces/browser
+USER dev
+EXPOSE 7681
+ENTRYPOINT ["/usr/local/bin/ttyd"]
+CMD ["--writable", "--max-clients", "1", "--check-origin", "--cwd", "/workspaces/browser", "bash"]

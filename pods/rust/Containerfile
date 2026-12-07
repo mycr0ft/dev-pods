@@ -1,0 +1,14 @@
+FROM docker.io/library/rust:1-slim
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends ca-certificates curl git openssh-client file \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 1000 dev \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash dev
+
+ENV TERM=xterm-256color \
+    COLORTERM=truecolor
+
+USER dev
+WORKDIR /workspaces/rust
+CMD ["bash"]

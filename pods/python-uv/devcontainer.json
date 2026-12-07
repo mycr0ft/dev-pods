@@ -1,0 +1,9 @@
+{
+  "name": "Dev pods: python-uv",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/python-uv",
+  "remoteUser": "dev",
+  "overrideCommand": false,
+  "shutdownAction": "stopCompose"
+}

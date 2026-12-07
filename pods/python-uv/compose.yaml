@@ -1,0 +1,38 @@
+x-podman:
+  in_pod: false
+
+services:
+  dev:
+    image: localhost/dev-pods-python-uv:latest
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: dev-pods-python-uv
+    user: "1000:1000"
+    userns_mode: keep-id
+    add_hosts:
+      - "host.containers.internal:host-gateway"
+    working_dir: /workspaces/python-uv
+    environment:
+      HOME: /home/dev
+      UV_LINK_MODE: copy
+      UV_PROJECT_ENVIRONMENT: /workspaces/python-uv/.venv
+      TERM: xterm-256color
+      COLORTERM: truecolor
+    volumes:
+      - type: bind
+        source: ../../..    # change to your project root
+        target: /workspaces/python-uv
+      - type: volume
+        source: dev-pods-uv-cache
+        target: /home/dev/.cache/uv
+    tty: true
+    stdin_open: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dev-pods-uv-cache:

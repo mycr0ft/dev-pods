@@ -1,0 +1,16 @@
+{
+  "name": "Dev pods: browser terminal",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/browser",
+  "remoteUser": "dev",
+  "overrideCommand": false,
+  "forwardPorts": [7681],
+  "portsAttributes": {
+    "7681": {
+      "label": "Browser terminal",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "shutdownAction": "stopCompose"
+}

@@ -1,0 +1,38 @@
+x-podman:
+  in_pod: false
+
+services:
+  dev:
+    image: localhost/dev-pods-node:latest
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: dev-pods-node
+    user: "1000:1000"
+    userns_mode: keep-id
+    add_hosts:
+      - "host.containers.internal:host-gateway"
+    working_dir: /workspaces/node
+    environment:
+      HOME: /home/dev
+      TERM: xterm-256color
+      COLORTERM: truecolor
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - type: bind
+        source: ../../..    # change to your project root
+        target: /workspaces/node
+      - type: volume
+        source: dev-pods-node-npm-cache
+        target: /home/dev/.npm
+    tty: true
+    stdin_open: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dev-pods-node-npm-cache:
